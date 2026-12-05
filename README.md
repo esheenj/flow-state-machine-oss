@@ -92,3 +92,27 @@ This is a synthetic service-design worksheet, not collected customer research, a
 [Try the Agent Approval Gates playground](https://esheenj.github.io/flow-state-machine-oss/approval.html). It demonstrates a **fictional, local-only** review state machine: a pending invented request can be denied, reopened, reviewed, and either blocked or simulated as complete. Write/transfer scenarios are denied by example policy even after a simulated approval. The pure model `src/agent-approval.mjs` rejects conflicting duplicate event IDs, invalid transitions, unknown actions and secret-bearing extra fields, with positive/negative Node tests and staged real Chrome regression checks. All event IDs are fictional and only source files allowlisted by `scripts/stage_pages.mjs` are hosted.
 
 **No real action is executed or authorized.** Clicked approval is not authenticated consent. This teaches fail-closed UI and deterministic replay—not actual authorization for tools, finance, payments, cloud systems or agents. No network endpoints, telemetry, runtime dependencies or new recurring infrastructure expense.
+
+## Inspect unreachable states and structural traps
+
+For workflow designers, `analyzeMachine(machine)` from `src/analyze.mjs` identifies
+unreachable nodes and reachable states with no graph path to a terminal
+(a node with no outgoing events). Run the original fictional example:
+
+```sh
+node examples/analyze.mjs
+```
+
+The example reports `unused` as unreachable and `retry` as a reachable structural
+trap. A cycle with an exit is not a trap. The immutable, sorted
+`ui-workflow-structure-v1` report also includes state/transition counts,
+`terminalStates` and `reachableFromStart`. Distinct events to the same destination
+are counted separately. Existing machine validation and the 32-state bound apply.
+
+This is **structural inspection only**: it ignores guard feasibility, does not
+execute transitions, and does not determine whether ending or looping is correct
+for your product. A graph path to an end does not prove its guards can be satisfied;
+an unreachable node may be intentional. `guardFeasibilityChecked` is false and
+`executionAuthority` is NONE. Inspect the reported states against your intended
+fictional journey. This source API/example adds no hosted page, scheduler,
+authenticated evidence or production authority.
