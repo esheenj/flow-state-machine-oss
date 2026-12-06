@@ -1,5 +1,6 @@
 import { createJournal, recordAction } from "../src/record.mjs";
 import { replayJournal } from "../src/replay.mjs";
+import { analyzeMachine } from "../src/analyze.mjs";
 
 // Deliberately fictional. Reuse the exact library API—there is no mock engine,
 // server request, private workflow, authentication or trading functionality.
@@ -132,3 +133,45 @@ byId("copy").addEventListener("click", async () => {
 });
 
 display("Start by saving a fictional subject, or try Send with an empty subject.");
+
+// Separate read-only graph inspection: it never edits the live journey or journal.
+const structureInput = byId("structure-input");
+const structureOutput = byId("structure-output");
+const structureStatus = byId("structure-status");
+const structureExamples = {
+  support: machine,
+  trap: {start:"draft",nodes:{
+    draft:{finish:{to:"done"},retry:{to:"loop"}},
+    loop:{again:{to:"loop"}},done:{},unused:{}
+  }},
+  escape: {start:"draft",nodes:{
+    draft:{retry:{to:"loop"}},
+    loop:{again:{to:"loop"},finish:{to:"done"}},done:{}
+  }}
+};
+function clearStructure() {
+  structureOutput.textContent = "";
+  structureOutput.hidden = true;
+  structureStatus.textContent = "Input changed. Inspect again to produce a current report.";
+}
+structureInput.value = JSON.stringify(machine, null, 2);
+structureInput.addEventListener("input", clearStructure);
+byId("structure-example").addEventListener("change", event => {
+  structureInput.value = JSON.stringify(structureExamples[event.target.value] ?? machine, null, 2);
+  clearStructure();
+});
+byId("inspect-structure").addEventListener("click", () => {
+  clearStructure();
+  try {
+    if (new TextEncoder().encode(structureInput.value).length > 16000)
+      throw new Error("OVERSIZED_MACHINE");
+    const report = analyzeMachine(JSON.parse(structureInput.value));
+    structureOutput.textContent = JSON.stringify(report, null, 2);
+    structureOutput.hidden = false;
+    structureStatus.textContent = report.stateCount + " states; " +
+      report.unreachableFromStart.length + " unreachable; " +
+      report.reachableWithoutTerminalPath.length + " reachable without a terminal path. Guards not evaluated.";
+  } catch {
+    structureStatus.textContent = "Rejected: use a valid fictional machine with at most 32 states and 16,000 UTF-8 bytes. No previous report is retained.";
+  }
+});

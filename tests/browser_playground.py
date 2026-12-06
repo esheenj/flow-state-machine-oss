@@ -315,6 +315,66 @@ def run():
                    "THEME_" + scheme)
             theme_bg.append(values["background"])
         verify(theme_bg[0] != theme_bg[1], "LIGHT_DARK_BACKGROUND")
+
+        # Inspect the same public graph API without changing recorded journey state.
+        journey_before = state(driver)["journal"]
+        driver.js("document.querySelector('#structure-input').focus();")
+        driver.key("\ue004")
+        verify(driver.js("return document.activeElement.id;") == "inspect-structure",
+               "STRUCTURE_KEYBOARD_BUTTON_REACHED")
+        driver.key("\ue007")
+        graph = driver.js("return JSON.parse(document.querySelector('#structure-output').textContent);")
+        verify(graph["stateCount"] == 3 and graph["terminalStates"] == ["resolved"]
+               and graph["unreachableFromStart"] == []
+               and graph["reachableWithoutTerminalPath"] == []
+               and graph["guardFeasibilityChecked"] is False
+               and graph["executionAuthority"] == "NONE", "STRUCTURE_DEFAULT_GRAPH_NO_AUTHORITY")
+        for example, unreachable, trapped in (("trap", ["unused"], ["loop"]), ("escape", [], [])):
+            driver.js("""
+                const select=document.querySelector('#structure-example');
+                select.value=arguments[0]; select.dispatchEvent(new Event('change',{bubbles:true}));
+            """, [example])
+            verify(driver.js("return document.querySelector('#structure-output').hidden;") is True,
+                   "STRUCTURE_EXAMPLE_CLEARS_STALE_REPORT")
+            driver.click("#inspect-structure")
+            graph=driver.js("return JSON.parse(document.querySelector('#structure-output').textContent);")
+            verify(graph["unreachableFromStart"] == unreachable
+                   and graph["reachableWithoutTerminalPath"] == trapped,
+                   "STRUCTURE_TRAP_VERSUS_EXIT_" + example)
+        exact=driver.js("""
+            const el=document.querySelector('#structure-input'), x=JSON.parse(el.value);
+            x.nodes.draft.retry.require={field:'note',equals:'é'};
+            const text=JSON.stringify(x);
+            return text+' '.repeat(16000-new TextEncoder().encode(text).length);
+        """)
+        for text, accepted in ((exact, True), (exact+" ", False),
+                               ('<img src=x onerror=alert(1)>', False),
+                               ('{"start":"missing","nodes":{"draft":{}}}', False)):
+            driver.js("""
+                const el=document.querySelector('#structure-input');
+                el.value=arguments[0]; el.dispatchEvent(new Event('input',{bubbles:true}));
+            """, [text])
+            verify(driver.js("""
+                const el=document.querySelector('#structure-output');
+                return el.hidden && el.textContent === '';
+            """) is True, "STRUCTURE_EDIT_CLEARS_STALE_REPORT")
+            driver.click("#inspect-structure")
+            result=driver.js("""
+                return {hidden:document.querySelector('#structure-output').hidden,
+                        text:document.querySelector('#structure-output').textContent,
+                        status:document.querySelector('#structure-status').textContent,
+                        images:document.querySelectorAll('#structure-output img').length};
+            """)
+            verify(result["hidden"] is (not accepted) and result["images"] == 0,
+                   "STRUCTURE_BOUNDED_INERT_RESULT")
+            if not accepted:
+                verify(result["text"] == "" and result["status"].startswith("Rejected:"),
+                       "STRUCTURE_REJECTION_RETAINS_NO_PRIOR_RESULT")
+        verify(state(driver)["journal"] == journey_before, "STRUCTURE_NEVER_EDITS_JOURNEY")
+        driver.viewport(320,720)
+        verify(driver.js("return document.documentElement.scrollWidth <= innerWidth+1;") is True,
+               "STRUCTURE_320_LAYOUT")
+
         # Exercise the independent staged Journey Map Studio with original fictional data.
         driver.cmd("POST", "url", {"url": f"http://127.0.0.1:{server.server_port}/journey.html"})
         for _ in range(50):
@@ -497,6 +557,7 @@ def run():
                 "responsive_375_and_1440",
                 "computed_light_and_dark_themes",
                 "no_external_resources",
+                "structure_graph_keyboard_trap_exit_utf8_bounds_stale_clear_320",
                 "journey_map_fictional_flags_inert_text_rejection_mobile",
                 "service_blueprint_fictional_handoff_inert_text_rejection_mobile",
                 "agent_approval_denial_recovery_and_offline_320px",

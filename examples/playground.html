@@ -30,8 +30,9 @@
     .flow li{flex:1;text-align:center;padding:10px 6px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-weight:700}
     .flow li[data-active="true"]{background:var(--brand);color:var(--brand-text);border-color:var(--brand)}
     label{display:block;font-weight:650;margin:16px 0 6px}
-    input[type=text],textarea{width:100%;max-width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+    input[type=text],textarea,select{width:100%;max-width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
     textarea{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:175px;resize:vertical;overflow:auto}
+    #structure-output{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.85rem}
     .inline-check{display:flex;align-items:center;gap:10px;margin:20px 0 8px;cursor:pointer}
     .inline-check input{width:20px;height:20px;accent-color:var(--brand)}
     .buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 20px}
@@ -103,6 +104,23 @@
         </section>
       </article>
     </div>
+
+    <section class="card" style="margin-top:18px" aria-labelledby="structure-heading">
+      <h2 id="structure-heading">Inspect a fictional workflow</h2>
+      <p>Find unreachable states and reachable loops with no path to an end. This checks graph structure only: a path does not prove its guards can be satisfied, and an end or loop may be intentional.</p>
+      <label for="structure-example">Fictional example</label>
+      <select id="structure-example">
+        <option value="support">Support request</option>
+        <option value="trap">Reachable trap and unused state</option>
+        <option value="escape">Cycle with an exit</option>
+      </select>
+      <label for="structure-input">Machine JSON (maximum 16,000 UTF-8 bytes)</label>
+      <textarea id="structure-input" maxlength="16000" spellcheck="false"></textarea>
+      <div class="buttons"><button id="inspect-structure" type="button">Inspect structure</button></div>
+      <p id="structure-status" role="status" aria-live="polite" aria-atomic="true">Choose an example or paste fictional JSON, then inspect.</p>
+      <pre id="structure-output" hidden></pre>
+      <p class="hint">Local format and reachability checks only. No action is executed or authorized, no data is uploaded, and this report does not prove provenance or product correctness. Use invented definitions only.</p>
+    </section>
   </main>
   <footer class="footer">Original synthetic teaching example · No tracking, remote assets, server state or payments. <a href="../README.md">Read the repository guide</a>. Browser and keyboard QA do not imply screen-reader certification.</footer>
 </div>
