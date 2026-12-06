@@ -116,3 +116,18 @@ an unreachable node may be intentional. `guardFeasibilityChecked` is false and
 `executionAuthority` is NONE. Inspect the reported states against your intended
 fictional journey. This source API/example adds no hosted page, scheduler,
 authenticated evidence or production authority.
+
+### Inspect structure in the existing browser playground
+
+Open the [workflow playground](https://esheenj.github.io/flow-state-machine-oss/examples/playground.html#structure-heading)
+and use **Inspect a fictional workflow**. Choose the support request, a trapped
+cycle with an unused state, or a cycle with an exit; alternatively paste a
+fictional machine definition. **Inspect structure** uses the same `analyzeMachine`
+API and renders its JSON report as inert text. The current journey and journal
+are independent and unchanged by inspection.
+
+Input is limited to **16,000 UTF-8 bytes** and the model's **32 states**. Editing
+the JSON or changing an example immediately clears the previous report; rejected
+input retains no previous result. All parsing stays in the tab with no upload,
+tracking or runtime packages. Guard feasibility and source provenance remain
+unverified. This enhances an existing page, not a new hosted URL or repository.

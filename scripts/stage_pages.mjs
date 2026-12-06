@@ -19,6 +19,7 @@ const files = Object.freeze([
   ["examples/playground.html", "examples/playground.html"],
   ["examples/playground.mjs", "examples/playground.mjs"],
   ["src/flow.mjs", "src/flow.mjs"],
+  ["src/analyze.mjs", "src/analyze.mjs"],
   ["src/equal_json.mjs", "src/equal_json.mjs"],
   ["src/replay.mjs", "src/replay.mjs"],
   ["src/record.mjs", "src/record.mjs"],

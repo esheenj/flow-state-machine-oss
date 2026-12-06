@@ -9,11 +9,11 @@ import { stagePages } from "../scripts/stage_pages.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const expected = [
   ".nojekyll", "index.html", "journey.html", "blueprint.html", "approval.html", "src/agent-approval.mjs", "src/agent-approval-ui.mjs", "src/journey-map.mjs", "src/journey-map-ui.mjs", "src/service-blueprint.mjs", "src/service-blueprint-ui.mjs", "examples/playground.html",
-  "examples/playground.mjs", "src/flow.mjs", "src/equal_json.mjs",
+  "examples/playground.mjs", "src/flow.mjs", "src/analyze.mjs", "src/equal_json.mjs",
   "src/replay.mjs", "src/record.mjs",
 ].sort();
 
-test("pages bundle contains only the 7 synthetic public files and .nojekyll", async () => {
+test("pages bundle contains only the exact allowlisted synthetic public files", async () => {
   const temp = await mkdtemp(join(tmpdir(), "flow-pages-test-"));
   try {
     const path = join(temp, "site");
@@ -31,7 +31,7 @@ test("pages bundle contains only the 7 synthetic public files and .nojekyll", as
     assert.equal((await readFile(join(path, ".nojekyll"))).length, 0);
     for (const [source, destination] of [
       ["site/index.html", "index.html"], ["examples/playground.html", "examples/playground.html"],
-      ["src/flow.mjs", "src/flow.mjs"], ["src/record.mjs", "src/record.mjs"]
+      ["src/flow.mjs", "src/flow.mjs"], ["src/analyze.mjs", "src/analyze.mjs"], ["src/record.mjs", "src/record.mjs"]
     ]) {
       assert.deepEqual(await readFile(join(root, source)), await readFile(join(path, destination)));
     }
