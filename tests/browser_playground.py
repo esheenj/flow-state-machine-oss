@@ -447,6 +447,46 @@ def run():
         verify("3 illustrative flags" in baseline["status"] and baseline["cards"]==3
                and "38 minutes" in baseline["wait"] and baseline["html"]==0
                and baseline["resources"] is False,"BLUEPRINT_FICTIONAL_BASELINE")
+        # A previous result must not appear current after an edit, even a valid one.
+        original_blueprint=driver.js("return document.querySelector('#input').value;")
+        changed_blueprint=json.loads(original_blueprint)
+        changed_blueprint[1]["waitMinutes"]=4
+        for text, accepted in ((json.dumps(changed_blueprint), True),
+                               ('[{"id":"bad"}]', False),
+                               ('x'*16385, False)):
+            driver.js("""
+                const el=document.querySelector('#input');
+                el.value=arguments[0];
+                el.dispatchEvent(new Event('input',{bubbles:true}));
+            """, [text])
+            verify(driver.js("""
+                return document.querySelector('#output').hidden &&
+                  document.querySelectorAll('#rows li').length===0 &&
+                  document.querySelector('#wait').textContent==='' &&
+                  document.querySelector('#status').textContent.startsWith('Input changed.');
+            """) is True,"BLUEPRINT_EDIT_INVALIDATES_REPORT")
+            driver.click("#map")
+            verify(driver.js("return document.querySelector('#output').hidden;") is (not accepted),
+                   "BLUEPRINT_REVIEW_CURRENT_INPUT_ONLY")
+            if accepted:
+                verify(driver.js("""
+                    return document.querySelector('#wait').textContent.includes('7 minutes') &&
+                      document.querySelector('#status').textContent.includes('1 illustrative flags') &&
+                      document.querySelectorAll('#rows li').length===3;
+                """) is True,"BLUEPRINT_VALID_EDIT_RECALCULATES")
+            else:
+                verify(driver.js("""
+                    return document.querySelector('#status').textContent.startsWith('Rejected:') &&
+                      document.querySelector('#wait').textContent==='' &&
+                      document.querySelectorAll('#rows li').length===0;
+                """) is True,"BLUEPRINT_REJECTION_NO_STALE_TIMINGS")
+            driver.click("#reset")
+            verify(driver.js("""
+                return !document.querySelector('#output').hidden &&
+                  document.querySelector('#wait').textContent.includes('38 minutes') &&
+                  document.querySelector('#input').value===arguments[0] &&
+                  document.activeElement.id==='input';
+            """, [original_blueprint]) is True,"BLUEPRINT_RECOVERY_AFTER_EDIT_OR_REJECTION")
         injection=driver.js("""
             const el=document.querySelector('#input');
             const x=JSON.parse(el.value);
@@ -560,6 +600,7 @@ def run():
                 "structure_graph_keyboard_trap_exit_utf8_bounds_stale_clear_320",
                 "journey_map_fictional_flags_inert_text_rejection_mobile",
                 "service_blueprint_fictional_handoff_inert_text_rejection_mobile",
+                "service_blueprint_edit_invalidates_valid_invalid_oversize_report_and_recovers",
                 "agent_approval_denial_recovery_and_offline_320px",
             ],
             "screen_reader_tested": False,
