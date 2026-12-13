@@ -83,6 +83,8 @@ It is **not** actual journey research, measurement of abandonment, an accessibil
 
 ## Additional browser MVP: Service Blueprint Studio
 
+Editing the fictional JSON immediately hides and clears the previous report, including its wait-time total. Choose **Evaluate service blueprint** to generate findings for the current input; invalid or oversized input retains no old result. **Restore example** restores and evaluates the invented example and returns focus to the JSON field. This prevents old timings or flags from being mistaken for a review of newly edited steps.
+
 [Open the fictional Service Blueprint Studio](https://esheenj.github.io/flow-state-machine-oss/blueprint.html) to model invented customer touchpoints, frontstage interactions, backstage operations, dependency mapping and estimated manual-handoff delays. `src/service-blueprint.mjs` is a strict, immutable 2–8-step model with explicit negative tests. Native semantic controls and safe DOM text rendering provide interactive review offline. The exact-file GitHub Pages staging and real Chrome QA include this original tool.
 
 This is a synthetic service-design worksheet, not collected customer research, an operational SLA, employer/client process intelligence or a validated business model. It makes no network calls, uploads, tracking or real-world automation, requires no additional runtime dependencies and does not create another public repository.

@@ -6,8 +6,17 @@ const demo=[
  {id:"invented-delivery",touchpoint:"View mock result",frontstage:"Mock completion message",backstage:"Imaginary fulfillment",dependency:"Sample review",waitMinutes:2,manualHandoff:false}
 ];
 $("input").value=JSON.stringify(demo,null,2);
+function clearReport(){
+ $("rows").replaceChildren();
+ $("wait").textContent="";
+ $("output").hidden=true;
+}
+$("input").addEventListener("input",()=>{
+ clearReport();
+ $("status").textContent="Input changed. Evaluate the blueprint again to review current timings and flags.";
+});
 function render(){
- $("rows").replaceChildren();$("output").hidden=true;
+ clearReport();
  const raw=$("input").value;
  if(new TextEncoder().encode(raw).length>16384){
   $("status").textContent="Rejected: sample must be under 16 KiB.";return;
